@@ -1,0 +1,9 @@
+{
+  "name": "TaskMate — Your happy little organizer",
+  "short_name": "TaskMate",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fff2f7",
+  "theme_color": "#f7a8c8",
+  "description": "A cute task and chore tracker."
+}

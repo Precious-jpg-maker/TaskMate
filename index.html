@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7a8c8">
+<title>TaskMate — Your happy little organizer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--pink:#f7a8c8;--pink2:#ffe3ef;--lav:#dcd2ff;--mint:#c9f1df;--ink:#493d58;--muted:#887b96;--paper:#fffaff;--line:#f0e6f2;--shadow:0 8px 24px #8f6e9914}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#fff2f7,#f6f1ff 55%,#effbf5);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 18px 16px;max-width:760px;margin:auto}header .top{display:flex;align-items:center;justify-content:space-between}h1{font-size:27px;margin:0;letter-spacing:-.8px}.sub{color:var(--muted);margin:4px 0 0}.avatar{background:white;border-radius:16px;padding:10px;font-size:23px;box-shadow:var(--shadow)}
+main{max-width:760px;margin:auto;padding:0 16px 100px}.hero{background:linear-gradient(130deg,#f7a8c8,#d9caff);color:#493d58;border-radius:24px;padding:20px;box-shadow:var(--shadow);margin:4px 0 16px}.hero h2{margin:0 0 3px;font-size:22px}.hero p{margin:0 0 15px;color:#594a69}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#ffffffb8;border-radius:15px;padding:11px}.stat b{display:block;font-size:22px}.stat span{font-size:11px;color:#776781}
+.progress-wrap{background:#ffffff9c;height:9px;border-radius:99px;overflow:hidden;margin-top:8px}.progress{height:100%;background:#69cda4;border-radius:99px;width:0;transition:width .2s}
+.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}.tab{border:0;background:#fff9;border-radius:99px;padding:10px 15px;color:var(--muted);font-weight:650;white-space:nowrap}.tab.active{background:var(--ink);color:white}
+.panel{background:#fff;border:1px solid #f3eaf4;border-radius:20px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.panel h3{margin:0;font-size:17px}.small{font-size:12px;color:var(--muted)}
+button,.btn{cursor:pointer;border:0;border-radius:13px;padding:10px 13px;background:var(--pink2);color:#67475b;font-weight:700}.primary{background:var(--pink);color:#54374b}.ghost{background:#f6f2fa;color:var(--ink)}.danger{background:#fff0f0;color:#a24b61}
+.item{display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}.check{width:22px;height:22px;accent-color:#e78eb6;margin-top:2px;flex:none}.itembody{flex:1;min-width:0}.itemtitle{font-weight:700;overflow-wrap:anywhere}.done .itemtitle{text-decoration:line-through;color:#aaa}.meta{font-size:12px;color:var(--muted);margin-top:3px}.pill{font-size:10px;padding:3px 7px;border-radius:99px;background:#f5efff;margin-left:5px}.pill.high{background:#ffe5e9;color:#a44a60}.pill.medium{background:#fff1d9;color:#93671e}.pill.low{background:#e7f8ef;color:#397d5d}
+.actions{display:flex;gap:6px}.actions button{padding:6px 8px;font-size:12px}.empty{text-align:center;padding:25px 10px;color:var(--muted)}.empty b{display:block;font-size:28px;margin-bottom:5px}
+form{display:grid;gap:10px}label{font-size:12px;font-weight:700;color:var(--muted)}input,select{width:100%;border:1px solid #eadfea;background:#fffaff;border-radius:12px;padding:11px;color:var(--ink);font:inherit}input:focus,select:focus{outline:2px solid #f7c6dc;border-color:transparent}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.form-actions{display:flex;gap:8px}.form-actions button{flex:1}
+.hidden{display:none!important}.notice{background:#fff5dc;border-radius:13px;padding:11px;color:#795d28;font-size:12px;margin-bottom:12px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#493d58;color:white;padding:11px 16px;border-radius:99px;box-shadow:var(--shadow);z-index:5;max-width:90%;text-align:center}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+@media(min-width:600px){.stats{gap:14px}.hero{padding:24px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>🌷 TaskMate</h1><p class="sub">Your happy little organizer</p></div><div class="avatar">🐰</div></div></header>
+<main>
+<section class="hero">
+<h2 id="greeting">Hello, sunshine! ✨</h2><p id="todayLabel">A little progress goes a long way.</p>
+<div class="stats"><div class="stat"><b id="remaining">0</b><span>To do</span></div><div class="stat"><b id="completed">0</b><span>Completed</span></div><div class="stat"><b id="streak">0%</b><span>Today's progress</span></div></div>
+<div class="progress-wrap"><div class="progress" id="progress"></div></div>
+</section>
+<div class="notice" id="notice">💡 Your tasks are saved on this device. For alerts, allow notifications and keep TaskMate open near reminder time.</div>
+<nav class="tabs">
+<button class="tab active" data-tab="today">☀️ Today</button><button class="tab" data-tab="tasks">📝 Tasks</button><button class="tab" data-tab="chores">🧺 Chores</button><button class="tab" data-tab="progressTab">🌈 Progress</button>
+</nav>
+<section id="today" class="view">
+<div class="panel"><div class="panelhead"><h3>Today's checklist</h3><button class="primary" id="quickAdd">＋ Add</button></div><div id="todayList"></div></div>
+<div class="panel"><div class="panelhead"><h3>Coming up</h3><span class="small">Next 7 days</span></div><div id="upcoming"></div></div>
+</section>
+<section id="tasks" class="view hidden">
+<div class="panel"><div class="panelhead"><h3>My tasks</h3><button class="primary" id="addTaskBtn">＋ New task</button></div><div id="taskList"></div></div>
+<div class="panel hidden" id="taskFormPanel"><h3 id="taskFormTitle">Add a task</h3><form id="taskForm">
+<input type="hidden" id="taskId"><div><label for="taskName">Task name</label><input id="taskName" maxlength="90" required placeholder="e.g. Finish my assignment"></div>
+<div class="row"><div><label for="taskDate">Due date</label><input id="taskDate" type="date" required></div><div><label for="taskTime">Reminder time</label><input id="taskTime" type="time"></div></div>
+<div class="row"><div><label for="taskPriority">Priority</label><select id="taskPriority"><option>Low</option><option selected>Medium</option><option>High</option></select></div><div><label for="taskRepeat">Repeat</label><select id="taskRepeat"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div></div>
+<div class="form-actions"><button type="button" class="ghost" id="cancelTask">Cancel</button><button class="primary" type="submit">Save task</button></div></form></div>
+</section>
+<section id="chores" class="view hidden">
+<div class="panel"><div class="panelhead"><h3>Household chores</h3><button class="primary" id="addChoreBtn">＋ New chore</button></div><div id="choreList"></div></div>
+<div class="panel hidden" id="choreFormPanel"><h3 id="choreFormTitle">Add a chore</h3><form id="choreForm"><input type="hidden" id="choreId">
+<div><label for="choreName">Chore</label><input id="choreName" maxlength="90" required placeholder="e.g. Wash the dishes"></div>
+<div class="row"><div><label for="choreRepeat">Schedule</label><select id="choreRepeat"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="none">One-time</option></select></div><div><label for="choreTime">Reminder time</label><input id="choreTime" type="time"></div></div>
+<div><label for="choreDate">Start / due date</label><input id="choreDate" type="date" required></div>
+<div class="form-actions"><button type="button" class="ghost" id="cancelChore">Cancel</button><button class="primary" type="submit">Save chore</button></div></form></div>
+</section>
+<section id="progressTab" class="view hidden">
+<div class="panel"><h3>Your progress 🌟</h3><p class="small">Based on items you have marked complete.</p><div class="stats" style="margin-top:12px"><div class="stat"><b id="allTotal">0</b><span>Total items</span></div><div class="stat"><b id="allDone">0</b><span>Done</span></div><div class="stat"><b id="allRate">0%</b><span>Completion</span></div></div><div class="progress-wrap"><div class="progress" id="allProgress"></div></div></div>
+<div class="panel"><h3>Little wins</h3><div id="wins" class="empty">Complete a task or chore to start your wins list. 🌼</div></div>
+</section>
+<footer>Made with 🌸 for your everyday little wins</footer>
+</main>
+<div id="toast" class="toast hidden"></div>
+<script>
+const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
+let data=JSON.parse(localStorage.getItem('taskmate-data')||'{"tasks":[],"chores":[]}');
+let notified=new Set();
+function save(){localStorage.setItem('taskmate-data',JSON.stringify(data));render()}
+function dateLabel(d){if(!d)return '';return new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}
+function isDue(item){return item.repeat==='daily'||item.repeat==='weekly'||item.repeat==='monthly'||item.date<=today()}
+function completedToday(item){return item.doneDate===today()}
+function itemHTML(item,type){let done=type==='chore'?completedToday(item):!!item.done;let meta=(type==='chore'?'Chore':('Due '+dateLabel(item.date)))+(item.time?' · '+item.time:'')+(item.repeat&&item.repeat!=='none'?' · '+item.repeat:'');return `<div class="item ${done?'done':''}"><input class="check" type="checkbox" ${done?'checked':''} data-check="${type}:${item.id}" aria-label="Mark complete"><div class="itembody"><div class="itemtitle">${esc(item.name)} ${type==='task'?`<span class="pill ${item.priority.toLowerCase()}">${item.priority}</span>`:''}</div><div class="meta">${meta}</div></div><div class="actions"><button class="ghost" data-edit="${type}:${item.id}">Edit</button><button class="danger" data-delete="${type}:${item.id}">×</button></div></div>`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+let tasks=data.tasks,chores=data.chores,all=[...tasks,...chores],done=tasks.filter(x=>x.done).length+chores.filter(completedToday).length,total=all.length,rate=total?Math.round(done/total*100):0;
+$('remaining').textContent=all.filter(x=>!(x.done||completedToday(x))).length;$('completed').textContent=done;$('streak').textContent=rate+'%';$('progress').style.width=rate+'%';$('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+let dueTasks=tasks.filter(x=>!x.done&&x.date<=today());let dueChores=chores.filter(x=>!completedToday(x)&&x.date<=today());let todayItems=[...dueTasks.map(x=>itemHTML(x,'task')),...dueChores.map(x=>itemHTML(x,'chore'))];$('todayList').innerHTML=todayItems.join('')||'<div class="empty"><b>🌷</b>Nothing waiting for you today. Enjoy the breathing room!</div>';
+$('taskList').innerHTML=tasks.map(x=>itemHTML(x,'task')).join('')||'<div class="empty">No tasks yet. Add your first one! ✨</div>';
+$('choreList').innerHTML=chores.map(x=>itemHTML(x,'chore')).join('')||'<div class="empty">No chores yet. Add a chore to get started. 🧺</div>';
+let up=tasks.filter(x=>!x.done&&x.date>today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);$('upcoming').innerHTML=up.map(x=>itemHTML(x,'task')).join('')||'<div class="empty">No upcoming tasks. 🌼</div>';
+$('allTotal').textContent=total;$('allDone').textContent=done;$('allRate').textContent=rate+'%';$('allProgress').style.width=rate+'%';
+let wins=all.filter(x=>x.done||completedToday(x));$('wins').className=wins.length?'':'empty';$('wins').innerHTML=wins.length?wins.slice(-8).map(x=>`<div class="item"><span>🌟</span><div class="itembody"><div class="itemtitle">${esc(x.name)}</div><div class="meta">A little win!</div></div></div>`).join(''):'Complete a task or chore to start your wins list. 🌼';
+}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2200)}
+function showTab(name){document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name))}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>showTab(t.dataset.tab));
+function showTaskForm(item){showTab('tasks');$('taskFormPanel').classList.remove('hidden');$('taskFormTitle').textContent=item?'Edit task':'Add a task';$('taskId').value=item?.id||'';$('taskName').value=item?.name||'';$('taskDate').value=item?.date||today();$('taskTime').value=item?.time||'';$('taskPriority').value=item?.priority||'Medium';$('taskRepeat').value=item?.repeat||'none'}
+function showChoreForm(item){showTab('chores');$('choreFormPanel').classList.remove('hidden');$('choreFormTitle').textContent=item?'Edit chore':'Add a chore';$('choreId').value=item?.id||'';$('choreName').value=item?.name||'';$('choreRepeat').value=item?.repeat||'daily';$('choreDate').value=item?.date||today();$('choreTime').value=item?.time||''}
+$('addTaskBtn').onclick=$('quickAdd').onclick=()=>showTaskForm();$('addChoreBtn').onclick=()=>showChoreForm();
+$('cancelTask').onclick=()=> $('taskFormPanel').classList.add('hidden');$('cancelChore').onclick=()=> $('choreFormPanel').classList.add('hidden');
+$('taskForm').onsubmit=e=>{e.preventDefault();let id=$('taskId').value;let obj={id:id||crypto.randomUUID(),name:$('taskName').value.trim(),date:$('taskDate').value,time:$('taskTime').value,priority:$('taskPriority').value,repeat:$('taskRepeat').value,done:false};if(id){let old=data.tasks.find(x=>x.id===id);obj.done=old?.done||false;data.tasks=data.tasks.map(x=>x.id===id?obj:x)}else data.tasks.push(obj);$('taskFormPanel').classList.add('hidden');save();toast('Task saved! 🌸')};
+$('choreForm').onsubmit=e=>{e.preventDefault();let id=$('choreId').value;let old=data.chores.find(x=>x.id===id);let obj={id:id||crypto.randomUUID(),name:$('choreName').value.trim(),date:$('choreDate').value,time:$('choreTime').value,repeat:$('choreRepeat').value,doneDate:old?.doneDate||''};if(id)data.chores=data.chores.map(x=>x.id===id?obj:x);else data.chores.push(obj);$('choreFormPanel').classList.add('hidden');save();toast('Chore saved! 🧺')};
+document.addEventListener('change',e=>{if(e.target.matches('[data-check]')){let [type,id]=e.target.dataset.check;let arr=type==='task'?data.tasks:data.chores;let x=arr.find(y=>y.id===id);if(type==='task')x.done=e.target.checked;else x.doneDate=e.target.checked?today():'';save();toast(e.target.checked?'Nice work! 🌟':'You can do it!')}})
+document.addEventListener('click',e=>{let ed=e.target.dataset.edit,del=e.target.dataset.delete;if(ed){let [type,id]=ed;let x=(type==='task'?data.tasks:data.chores).find(y=>y.id===id);type==='task'?showTaskForm(x):showChoreForm(x)}if(del){let [type,id]=del;if(confirm('Delete this item?')){data[type==='task'?'tasks':'chores']=data[type==='task'?'tasks':'chores'].filter(x=>x.id!==id);save();toast('Removed')}}});
+async function enableNotifications(){if(!('Notification'in window)){toast('Notifications are not supported in this browser.');return}let p=await Notification.requestPermission();toast(p==='granted'?'Notifications enabled! Keep the app open for reminders.':'Notifications were not enabled.')}
+$('notice').onclick=enableNotifications;
+function checkReminders(){if(!('Notification'in window)||Notification.permission!=='granted')return;let now=new Date(),date=today(),time=now.toTimeString().slice(0,5);[...data.tasks,...data.chores].forEach(x=>{if(x.time===time&&x.date<=date){let key=x.id+date+time;if(!notified.has(key)){new Notification('TaskMate reminder 🌷',{body:x.name});notified.add(key)}}})}
+setInterval(checkReminders,30000);render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
